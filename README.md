@@ -3182,6 +3182,55 @@ Todos los scripts se han probado en MariaDB 10.11.14, la versión de Ubuntu 24.0
 
 La prueba 14 es la que pide la actividad para validar las copias: una copia solo cuenta como buena cuando se ha restaurado con éxito.
 
+# Ver usuarios registrados en la base de datos
+
+## Datos que necesitas
+
+- **Servidor de la base de datos:** `10.10.10.60`
+- **Base de datos:** `r3con_web`
+- **Usuario:** `r3con_web`
+- **Contraseña:** está en el archivo `/srv/r3con/web/api/.env`
+
+## Pasos
+
+### 1. Entrar al servidor web
+Conéctate por SSH a `target-web`.
+
+### 2. Ver la contraseña (si no la recuerdas)
+```bash
+sudo grep '^DATABASE_URL=' /srv/r3con/web/api/.env | sed -E 's#.*://[^:]+:([^@]+)@.*#\1#'
+```
+
+### 3. Conectarse a la base de datos
+```bash
+mysql -h 10.10.10.60 -u r3con_web -p r3con_web
+```
+Escribe la contraseña cuando la pida. Sabrás que estás dentro cuando veas `MariaDB [r3con_web]>`.
+
+### 4. Ver los usuarios
+Escribe esto **dentro** de MariaDB:
+```sql
+SELECT id, email, nombre, rol, activo, created_at FROM users;
+```
+
+### 5. Salir
+```sql
+exit
+```
+
+## Importante
+
+- Los comandos con `sudo` o `grep` van en la **terminal normal**, nunca dentro de MariaDB.
+- Dentro de MariaDB solo se escribe SQL, y cada sentencia termina en `;`.
+- Si el prompt se queda en `->`, escribe `\c` y pulsa Enter para cancelar.
+
+## Problemas comunes
+
+| Problema | Solución |
+|---|---|
+| `mysql: command not found` | `sudo apt install mariadb-client` |
+| Error de columna | Ejecuta `DESCRIBE users;` y usa los nombres que salgan |
+| No conecta | Revisa que `10.10.10.60` responde y que la contraseña es correcta |
 </details>
 
 <details>

@@ -3185,7 +3185,7 @@ La prueba 14 es la que pide la actividad para validar las copias: una copia solo
 </details>
 
 <details>
-<summary><h2><b> 🌐 **Web:** https://r3con.es </b></h2></summary>
+<summary><h2><b> 🌐 Bot Telegram </b></h2></summary>
 
 Plataforma web con API para detectar hallazgos y notificarlos al usuario, entre otros canales, por Telegram.
 

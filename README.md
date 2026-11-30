@@ -3183,3 +3183,120 @@ Todos los scripts se han probado en MariaDB 10.11.14, la versión de Ubuntu 24.0
 La prueba 14 es la que pide la actividad para validar las copias: una copia solo cuenta como buena cuando se ha restaurado con éxito.
 
 </details>
+
+<details>
+<summary><h2><b> 🌐 **Web:** https://r3con.es </b></h2></summary>
+
+Plataforma web con API para detectar hallazgos y notificarlos al usuario, entre otros canales, por Telegram.
+
+🌐 **Web:** https://r3con.es
+
+## Características
+
+- Interfaz web servida desde `web/`.
+- API REST con FastAPI y Uvicorn, desplegada como servicio systemd (`r3con-api`).
+- Base de datos MySQL con SQLAlchemy y PyMySQL.
+- Avisos por Telegram mediante bot y webhook, con vinculación segura de cuentas.
+- Configuración de usuario en `configuracion.html`.
+
+## Estructura
+
+```text
+/srv/r3con/
+└── web/
+    ├── configuracion.html     # Ajustes del usuario (vinculación de Telegram)
+    └── api/                   # Backend FastAPI
+        ├── .env               # Variables de entorno (NO versionar)
+        └── ...
+```
+
+> Ajusta el árbol a la estructura real del repositorio.
+
+## Requisitos
+
+- Linux con systemd
+- Python 3.10 o superior
+- MySQL o MariaDB
+- Dominio con HTTPS (necesario para el webhook de Telegram)
+
+## Instalación
+
+```bash
+git clone <URL_DEL_REPOSITORIO> /srv/r3con
+cd /srv/r3con/web/api
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Configuración
+
+Crea `web/api/.env` con permisos restringidos (`chmod 600`):
+
+```env
+# Base de datos
+DATABASE_URL=mysql+pymysql://<usuario>:<contraseña>@localhost/<base_de_datos>
+
+# CORS
+ALLOWED_ORIGINS=[https://r3con.es,[https://www.r3con.es](https://www.r3con.es)](https://r3con.es,[https://www.r3con.es](https://www.r3con.es))
+
+# Telegram
+TELEGRAM_BOT_TOKEN=<token de BotFather>
+TELEGRAM_BOT_USERNAME=<usuario_del_bot>
+TELEGRAM_WEBHOOK_SECRET=<secreto aleatorio>
+```
+
+> Cada variable debe ir en su propia línea. Nunca subas `.env` al repositorio.
+
+## Ejecución
+
+Servicio systemd:
+
+```bash
+sudo systemctl enable --now r3con-api
+sudo systemctl restart r3con-api    # tras cambiar el .env
+systemctl is-active r3con-api
+```
+
+Logs:
+
+```bash
+sudo journalctl -u r3con-api -f
+```
+
+Desarrollo local:
+
+```bash
+cd web/api
+uvicorn main:app --reload    # ajusta "main:app" a tu módulo
+```
+
+## API de Telegram
+
+| Método y ruta | Descripción |
+|---|---|
+| `POST /api/telegram/webhook` | Recibe actualizaciones de Telegram (exige el secreto) |
+| `POST /api/telegram/link/start` | Genera el enlace de vinculación del usuario autenticado |
+| `POST /api/telegram/test` | Envía un aviso de prueba |
+
+La guía completa de creación del bot, registro del webhook y solución de problemas está en [`docs/telegram-bot.md`](docs/telegram-bot.md).
+
+## Estado del proyecto
+
+- [x] API desplegada como servicio
+- [x] Router de Telegram y webhook protegido
+- [x] Tablas `telegram_chats` y `telegram_links`
+- [ ] Botones de vinculación y prueba en `configuracion.html`
+- [ ] Envío automático de avisos de hallazgos
+
+## Seguridad
+
+- No expongas `.env`, tokens ni secretos.
+- Si se filtra el token del bot, revócalo en BotFather con `/revoke`.
+- El webhook valida la cabecera `X-Telegram-Bot-Api-Secret-Token`.
+- Para vulnerabilidades, contacta con `<correo de contacto>`.
+
+## Licencia
+
+`<Indica la licencia, por ejemplo MIT>`
+</details>

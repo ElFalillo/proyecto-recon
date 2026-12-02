@@ -3151,10 +3151,6 @@ La respuesta al usuario es la misma si el username no existe o si la contraseña
 | Marcar aviso como leído | `UPDATE notifications SET status = 'leido', read_at = NOW() WHERE id = ?` |
 | Icono de mensajes | `INSERT` y `SELECT` sobre `support_messages` |
 
-### Calendario
-
-El calendario pide los eventos del mes visible: `SELECT * FROM v_calendario WHERE organization_id = ? AND starts_at BETWEEN ? AND ?`. Los escaneos programados aparecen solos gracias al evento diario, pasan a completados o fallidos cuando termina el escaneo, y los informes se añaden en cuanto se generan. Un administrador de cliente puede añadir mantenimientos o recordatorios con un `INSERT` en `calendar_events`.
-
 ### Historial de informes
 
 La lista sale de `SELECT * FROM v_historial_informes WHERE organization_id = ? ORDER BY created_at DESC`. Al pulsar "Descargar PDF", la API llama a `sp_descargar_informe(id, usuario, ip)`, que comprueba el permiso, audita la descarga y devuelve la ruta del archivo, y la API sirve el PDF. Para un informe bajo demanda, el worker genera el PDF y llama a `sp_registrar_informe`.
@@ -3182,55 +3178,7 @@ Todos los scripts se han probado en MariaDB 10.11.14, la versión de Ubuntu 24.0
 
 La prueba 14 es la que pide la actividad para validar las copias: una copia solo cuenta como buena cuando se ha restaurado con éxito.
 
-# Ver usuarios registrados en la base de datos
 
-## Datos que necesitas
-
-- **Servidor de la base de datos:** `10.10.10.60`
-- **Base de datos:** `r3con_web`
-- **Usuario:** `r3con_web`
-- **Contraseña:** está en el archivo `/srv/r3con/web/api/.env`
-
-## Pasos
-
-### 1. Entrar al servidor web
-Conéctate por SSH a `target-web`.
-
-### 2. Ver la contraseña (si no la recuerdas)
-```bash
-sudo grep '^DATABASE_URL=' /srv/r3con/web/api/.env | sed -E 's#.*://[^:]+:([^@]+)@.*#\1#'
-```
-
-### 3. Conectarse a la base de datos
-```bash
-mysql -h 10.10.10.60 -u r3con_web -p r3con_web
-```
-Escribe la contraseña cuando la pida. Sabrás que estás dentro cuando veas `MariaDB [r3con_web]>`.
-
-### 4. Ver los usuarios
-Escribe esto **dentro** de MariaDB:
-```sql
-SELECT id, email, nombre, rol, activo, created_at FROM users;
-```
-
-### 5. Salir
-```sql
-exit
-```
-
-## Importante
-
-- Los comandos con `sudo` o `grep` van en la **terminal normal**, nunca dentro de MariaDB.
-- Dentro de MariaDB solo se escribe SQL, y cada sentencia termina en `;`.
-- Si el prompt se queda en `->`, escribe `\c` y pulsa Enter para cancelar.
-
-## Problemas comunes
-
-| Problema | Solución |
-|---|---|
-| `mysql: command not found` | `sudo apt install mariadb-client` |
-| Error de columna | Ejecuta `DESCRIBE users;` y usa los nombres que salgan |
-| No conecta | Revisa que `10.10.10.60` responde y que la contraseña es correcta |
 </details>
 
 <details>
